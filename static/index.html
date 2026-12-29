@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Steam Artwork Studio: editor local para crear Artworks, Capturas y Workshop Showcases de Steam listos para subir.">
+  <title>Steam Artwork Studio</title>
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/layout.css">
+  <link rel="stylesheet" href="/static/css/preview.css">
+</head>
+<body>
+  <!-- Iconos SVG (sprite local, sin dependencias externas) -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="i-logo" viewBox="0 0 32 32">
+        <path d="M16 2.5c7.2 0 13 5.8 13 13 0 5.6-3.5 10.4-8.5 12.2l-1.4-2.4c3.8-1.3 6.5-4.9 6.5-9.1 0-5.3-4.3-9.6-9.6-9.6S6.4 11 6.4 16.2c0 3.7 2 6.9 5 8.5l-1.1 2.5C5.9 25.2 3 21 3 16.2c0-7.6 5.8-13.7 13-13.7Z" fill="currentColor" opacity=".9"/>
+        <circle cx="16" cy="16.2" r="4.6" fill="currentColor"/>
+        <path d="M22.3 8.2 16 16.2l7.9 2.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="9.5" r="1.6" fill="currentColor"/><path d="m4.5 17 4.8-4.3 3.3 2.8 2.4-2.1L19.5 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m10.5 9.5 4 2.5-4 2.5v-5Z" fill="currentColor"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16.5v1.8A2.7 2.7 0 0 0 6.7 21h10.6a2.7 2.7 0 0 0 2.7-2.7v-1.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5M4 17v1.3A2.7 2.7 0 0 0 6.7 21h10.6a2.7 2.7 0 0 0 2.7-2.7V17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.8c0-.5.4-.8.8-.8h4.4c.4 0 .8.3.8.8V7m3 0-.7 12c0 1.1-.9 2-2 2H8.7c-1.1 0-2-.9-2-2L6 7M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M6.1 8.3A7.2 7.2 0 0 1 19.6 11M4.4 13a7.2 7.2 0 0 0 13.5 2.7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m16 16 4.3 4.3M10.8 7.8v6M7.8 10.8h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+      <symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m16 16 4.3 4.3M7.8 10.8h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+      <symbol id="i-fit" viewBox="0 0 24 24"><path d="M8 4H4v4M16 4h4v4M8 20H4v-4M16 20h4v-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><rect x="8.5" y="8.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 19 6v5.3c0 4.3-2.8 7.7-7 9.2-4.2-1.5-7-4.9-7-9.2V6l7-2.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2.1 2.1 4-4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-columns" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 4v16M15.5 4v16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.4 2.4"/></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11 3.5 12.7 8l4.5 1.7-4.5 1.7L11 15.9l-1.7-4.5L4.8 9.7 9.3 8 11 3.5ZM18.4 14.2l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9.9-2.3ZM5.2 16.2l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6.6-1.6Z" fill="currentColor"/></symbol>
+      <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7.2 18.5h9.9a3.8 3.8 0 0 0 .8-7.5A5.7 5.7 0 0 0 6.8 10a4.3 4.3 0 0 0 .4 8.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 15.5v-4.2m0 0-2 2m2-2 2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.4 4.4L19 7.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 21 20H3L12 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v4.7M12 17.1v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5.2M12 7.9v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.4l2 2.4H18a2.5 2.5 0 0 1 2.5 2.5v6.6A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5v-9Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="4.5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.2 9v8.2A2.3 2.3 0 0 0 7.5 19.5h9A2.3 2.3 0 0 0 18.8 17V9M10 13h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.8 12s3.3-6 9.2-6 9.2 6 9.2 6-3.3 6-9.2 6-9.2-6-9.2-6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.7" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 9 4.7-9 4.7-9-4.7L12 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m4.2 12.2 7.8 4.1 7.8-4.1M4.2 15.8 12 19.9l7.8-4.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 3v14a2 2 0 0 0 2 2h12M3 7h14a2 2 0 0 1 2 2v12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-frame" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="7.6" y="7.1" width="8.8" height="9.8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12 8 5.2Z" fill="currentColor"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.4V12l3.2 2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12.5" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 20h7M12 17v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-wand" viewBox="0 0 24 24"><path d="m4.5 19.5 10-10M13 5l1-2 1 2 2 1-2 1-1 2-1-2-2-1 2-1ZM18.5 11.5l.7-1.4.7 1.4 1.4.7-1.4.7-.7 1.4-.7-1.4-1.4-.7 1.4-.7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m12.8 8.2 3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 9.2A2.8 2.8 0 0 1 12.2 7c1.6 0 2.8 1.1 2.8 2.6 0 2.1-2.8 2.1-2.8 4M12.2 16.8v.1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.6 20c.5-3.8 3.4-6.2 7.4-6.2s6.9 2.4 7.4 6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4.5 12h15m0 0-5.3-5.3M19.5 12l-5.3 5.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.8" y="10.2" width="14.4" height="10" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.2 10.2V7.8a3.8 3.8 0 0 1 7.6 0v2.4M12 14.2v2.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="ambient ambient--one" aria-hidden="true"></div>
+  <div class="ambient ambient--two" aria-hidden="true"></div>
+
+  <div class="app" id="app">
+    <!-- ================================== CABECERA ================================== -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <div class="brand-mark"><svg class="icon"><use href="#i-logo"></use></svg></div>
+          <div class="brand-text">
+            <span class="brand-kicker">STEAM ARTWORK STUDIO</span>
+            <h1>Tu perfil, en modo épico.</h1>
+          </div>
+        </div>
+        <span class="pill pill--local" title="Todo se procesa en tu equipo, sin subidas a la nube"><svg class="icon"><use href="#i-lock"></use></svg>100% local</span>
+      </div>
+      <div class="topbar-presets">
+        <label class="preset-label" for="headerPresetSelect">Preset</label>
+        <select id="headerPresetSelect" class="select preset-select" aria-label="Preset de Steam"></select>
+        <nav class="template-bar" id="templateBar" aria-label="Presets rápidos de Steam"></nav>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn--ghost btn--sm" id="btnHelp" type="button" title="Cómo usar la app">
+          <svg class="icon"><use href="#i-help"></use></svg><span>Cómo usar</span>
+        </button>
+        <button class="btn btn--soft btn--sm" id="btnNewProject" type="button" title="Empezar un proyecto nuevo">
+          <svg class="icon"><use href="#i-refresh"></use></svg><span>+ Nuevo</span>
+        </button>
+        <button class="btn btn--ghost btn--sm" id="btnSettings" type="button" title="Ajustes del editor">
+          <svg class="icon"><use href="#i-wand"></use></svg><span>Ajustes</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- ============================ COLUMNA IZQUIERDA ============================ -->
+      <aside class="sidebar sidebar--left panel" id="sidebarLeft" aria-label="Controles y capas">
+        <div class="sidebar-head">
+          <h2 class="panel-kicker">Controles y configuración</h2>
+          <span class="chip chip--subtle" id="outputModeChip">Salida: —</span>
+        </div>
+
+        <div class="sidebar-scroll" id="leftScroll">
+          <!-- 01 Lienzo y ajustes -->
+          <section class="control-section">
+            <div class="section-head">
+              <span class="step">01</span>
+              <div class="section-title"><h3>Lienzo y ajustes</h3></div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="presetSelect">Active preset</label>
+              <select id="presetSelect" class="select" aria-label="Active preset"></select>
+            </div>
+
+            <div class="sub-label-row">
+              <span class="field-label">Render principal</span>
+              <span class="format-badge" id="sourceKindBadge" hidden></span>
+            </div>
+
+            <div class="dropzone dropzone--slim drop-target" id="sourceDrop" data-drop="main" role="button" tabindex="0" aria-label="Subir render principal">
+              <div class="dropzone-icon"><svg class="icon"><use href="#i-upload"></use></svg></div>
+              <div class="dropzone-copy">
+                <strong>Arrastra tu render o haz clic</strong>
+                <span>PNG, JPG, GIF, MP4 o WebM · hasta 512 MB</span>
+              </div>
+            </div>
+
+            <div class="asset-card asset-card--compact drop-target" id="sourceCard" data-drop="main" hidden>
+              <div class="asset-thumb"><img id="sourceThumb" alt="" draggable="false"></div>
+              <div class="asset-info">
+                <strong id="sourceName">—</strong>
+                <span id="sourceMeta">—</span>
+              </div>
+              <div class="asset-actions">
+                <button class="icon-btn" id="btnReplaceSource" type="button" title="Cambiar render" aria-label="Cambiar render"><svg class="icon"><use href="#i-upload"></use></svg></button>
+                <button class="icon-btn icon-btn--danger" id="btnRemoveSource" type="button" title="Quitar render" aria-label="Quitar render"><svg class="icon"><use href="#i-trash"></use></svg></button>
+              </div>
+            </div>
+
+            <div class="demo-row" id="demoRow">
+              <span>¿Sin material a mano?</span>
+              <button class="link-btn" id="btnDemoStatic" type="button"><svg class="icon"><use href="#i-sparkles"></use></svg>Demo estática</button>
+              <button class="link-btn" id="btnDemoAnim" type="button"><svg class="icon"><use href="#i-play"></use></svg>Demo GIF</button>
+            </div>
+
+            <!-- GIF animado principal -->
+            <div class="subpanel" id="gifPanel" hidden>
+              <div class="field-label">¿Cómo quieres usar este GIF?</div>
+              <div class="segmented segmented--2 segmented--compact" id="gifModeSeg" role="group" aria-label="Modo de GIF">
+                <button type="button" data-gif-mode="static"><svg class="icon"><use href="#i-image"></use></svg>PNG estático</button>
+                <button type="button" data-gif-mode="animated"><svg class="icon"><use href="#i-film"></use></svg>GIF animado</button>
+              </div>
+              <div class="slider-field" id="gifFrameRow">
+                <div class="slider-top"><label for="gifFrameRange">Frame seleccionado</label><output id="gifFrameLabel">1 / 1</output></div>
+                <input type="range" id="gifFrameRange" min="0" max="0" step="1" value="0">
+              </div>
+              <p class="hint" id="gifModeHint"></p>
+            </div>
+
+            <!-- Vídeo principal -->
+            <div class="subpanel" id="videoPanel" hidden>
+              <div class="hint-box hint-box--info">
+                <svg class="icon"><use href="#i-film"></use></svg>
+                <p id="videoHintText">Vídeo detectado. En Artwork y Workshop se exporta como GIF animado comprimido para caber en 5 MB.</p>
+              </div>
+            </div>
+
+            <!-- Instante / frame para la Captura 16:9 -->
+            <div class="subpanel" id="capturePanel" hidden>
+              <div class="slider-field" id="captureTimeRow">
+                <div class="slider-top"><label for="captureRange">Instante para la captura</label><output id="captureLabel">0,00 s</output></div>
+                <input type="range" id="captureRange" min="0" max="1" step="0.05" value="0">
+              </div>
+              <div class="slider-field" id="bgFrameRow" hidden>
+                <div class="slider-top"><label for="bgFrameRange">Frame del fondo</label><output id="bgFrameLabel">1 / 1</output></div>
+                <input type="range" id="bgFrameRange" min="0" max="0" step="1" value="0">
+              </div>
+              <p class="hint" id="captureHint">Las capturas Steam son PNG de 1920 × 1080; elige el instante exacto del vídeo.</p>
+            </div>
+
+            <!-- Duración del loop + control calidad ↔ FPS -->
+            <div class="subpanel" id="animDurationPanel" hidden>
+              <div class="slider-field">
+                <div class="slider-top"><label for="maxDurationRange">Duración máxima del loop</label><output id="maxDurationLabel">10 s</output></div>
+                <input type="range" id="maxDurationRange" min="1" max="10" step="0.5" value="10">
+              </div>
+              <p class="hint" id="animLoopHint">Si el material animado dura más, se usa este tramo inicial.</p>
+
+              <div class="field">
+                <span class="field-label">Prioridad al comprimir el GIF</span>
+                <div class="segmented segmented--3 segmented--compact" id="gifPrioritySeg" role="group" aria-label="Prioridad de compresión">
+                  <button type="button" data-gif-priority="quality" title="Conserva colores; si no cabe, baja los fps primero">Calidad</button>
+                  <button type="button" data-gif-priority="balanced" title="Equilibra fps, colores y duración">Equilibrado</button>
+                  <button type="button" data-gif-priority="fps" title="Mantiene los fps objetivo; reduce colores primero">Más FPS</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <span class="field-label">FPS objetivo</span>
+                <div class="segmented segmented--3 segmented--compact" id="gifFpsSeg" role="group" aria-label="FPS objetivo">
+                  <button type="button" data-gif-fps="10">10 fps</button>
+                  <button type="button" data-gif-fps="15">15 fps</button>
+                  <button type="button" data-gif-fps="20">20 fps</button>
+                </div>
+              </div>
+              <p class="hint" id="gifPriorityHint">Equilibrado: ajusta fps, colores y duración de forma proporcionada hasta caber en 5 MB.</p>
+            </div>
+
+            <!-- Encuadre -->
+            <div class="frame-box">
+              <div class="slider-field">
+                <div class="slider-top">
+                  <label for="zoomRange">Zoom del render</label>
+                  <output id="zoomLabel">100%</output>
+                </div>
+                <div class="range-with-buttons">
+                  <button class="icon-btn icon-btn--sm" id="btnZoomOut" type="button" title="Alejar" aria-label="Alejar zoom"><svg class="icon"><use href="#i-zoom-out"></use></svg></button>
+                  <input type="range" id="zoomRange" min="100" max="400" step="1" value="100">
+                  <button class="icon-btn icon-btn--sm" id="btnZoomIn" type="button" title="Acercar" aria-label="Acercar zoom"><svg class="icon"><use href="#i-zoom-in"></use></svg></button>
+                </div>
+              </div>
+              <div class="mini-readout">
+                <span>Desplazamiento</span>
+                <code id="panReadout">X 0 · Y 0 px</code>
+              </div>
+              <div class="button-row">
+                <button class="btn btn--soft btn--xs" id="btnCenter" type="button"><svg class="icon"><use href="#i-crop"></use></svg>Centrar</button>
+                <button class="btn btn--ghost btn--xs" id="btnResetFrame" type="button"><svg class="icon"><use href="#i-refresh"></use></svg>Restablecer</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 02 Fondo del perfil -->
+          <section class="control-section">
+            <div class="section-head">
+              <span class="step">02</span>
+              <div class="section-title"><h3>Fondo del perfil</h3><span class="new-badge">NUEVO</span></div>
+            </div>
+            <div class="media-pick drop-target" id="bgDrop" data-drop="background" role="button" tabindex="0" aria-label="Cargar fondo del perfil">
+              <div class="media-thumb"><svg class="icon"><use href="#i-image"></use></svg></div>
+              <div class="media-copy">
+                <strong>Fondo del Perfil (Steam)</strong>
+                <span class="media-sub">PNG, JPG, GIF, WebP o vídeo</span>
+                <span class="media-fake-btn"><svg class="icon"><use href="#i-upload"></use></svg>Cargar fondo .jpg/.png</span>
+              </div>
+            </div>
+            <div class="asset-card asset-card--compact drop-target" id="bgCard" data-drop="background" hidden>
+              <div class="asset-thumb"><img id="bgThumb" alt="" draggable="false"></div>
+              <div class="asset-info"><span class="media-role">Fondo del Perfil (Steam)</span><strong id="bgName">—</strong><span id="bgMeta">—</span></div>
+              <div class="asset-actions">
+                <button class="icon-btn" id="btnReplaceBg" type="button" title="Cambiar fondo" aria-label="Cambiar fondo"><svg class="icon"><use href="#i-upload"></use></svg></button>
+                <button class="icon-btn icon-btn--danger" id="btnRemoveBg" type="button" title="Quitar fondo" aria-label="Quitar fondo"><svg class="icon"><use href="#i-trash"></use></svg></button>
+              </div>
+            </div>
+            <div class="bg-options" id="bgOptions" hidden>
+              <div class="bg-show-line">
+                <label class="check-inline" for="bgShowToggle">
+                  <input type="checkbox" id="bgShowToggle" checked>
+                  <span class="check-ui" aria-hidden="true"></span>
+                  <span>Mostrar en editor</span>
+                </label>
+                <span class="bg-opacity-inline">(Opacidad: <output id="bgOpacityLabel">100%</output>)</span>
+              </div>
+              <input type="range" id="bgOpacityRange" min="0" max="100" step="1" value="100" aria-label="Opacidad del fondo">
+              <div class="field">
+                <span class="field-label">Ajuste del fondo</span>
+                <div class="segmented segmented--2 segmented--compact" id="bgFitSeg" role="group" aria-label="Ajuste del fondo">
+                  <button type="button" data-bg-fit="cover">Cubrir</button>
+                  <button type="button" data-bg-fit="contain">Contener</button>
+                </div>
+              </div>
+              <p class="hint" id="bgHint"></p>
+            </div>
+            <div class="bg-aligned" id="bgAligned"><svg class="icon"><use href="#i-check"></use></svg><span>Fondo alineado con perfil de Steam</span></div>
+          </section>
+
+          <!-- 03 Foto de perfil / Avatar -->
+          <section class="control-section">
+            <div class="section-head">
+              <span class="step">03</span>
+              <div class="section-title"><h3>Foto de perfil / Avatar</h3><span class="new-badge">NUEVO</span></div>
+            </div>
+            <div class="avatar-row">
+              <button class="avatar-thumb" id="avatarDrop" type="button" title="Subir foto de perfil" aria-label="Subir foto de perfil">
+                <img id="avatarThumbImg" alt="" hidden draggable="false">
+                <span id="avatarThumbPh" class="avatar-thumb-ph"><svg class="icon"><use href="#i-user"></use></svg></span>
+              </button>
+              <div class="avatar-info">
+                <strong>Foto de Perfil &amp; Marco</strong>
+                <span id="avatarName" class="avatar-state">Sin foto de perfil</span>
+                <span id="avatarMeta" class="avatar-meta">PNG, JPG, WebP o GIF · solo vista previa.</span>
+                <button class="btn btn--soft btn--xs avatar-upload-btn" id="btnAvatarUpload" type="button"><svg class="icon"><use href="#i-upload"></use></svg>Cargar avatar</button>
+              </div>
+              <button class="icon-btn icon-btn--danger avatar-remove-btn" id="btnRemoveAvatar" type="button" title="Quitar foto de perfil" aria-label="Quitar foto de perfil" disabled><svg class="icon"><use href="#i-trash"></use></svg></button>
+            </div>
+            <div class="field">
+              <label class="field-label" for="avatarNameInput">Nombre · Nivel</label>
+              <div class="name-level-row">
+                <input class="text-input" id="avatarNameInput" type="text" maxlength="22" value="PixelRaven" spellcheck="false" autocomplete="off" aria-label="Nombre de perfil">
+                <div class="level-input"><span>Nv.</span><input id="avatarLevelInput" type="number" min="1" max="999" value="32" inputmode="numeric" aria-label="Nivel de perfil"></div>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-label-row">
+                <label class="field-label" for="avatarFrameSelect">Marco de Avatar (Concepto API)</label>
+                <span class="pill-soon">API / Próximamente</span>
+              </div>
+              <select id="avatarFrameSelect" class="select">
+                <option value="none">Seleccionar Marco (API Steam)</option>
+                <option value="neon" disabled>Marco neón · Próximamente</option>
+                <option value="gold" disabled>Marco dorado · Próximamente</option>
+                <option value="pulse" disabled>Marco pulsante · Próximamente</option>
+              </select>
+            </div>
+          </section>
+
+          <!-- 04 Bordes -->
+          <section class="control-section">
+            <div class="section-head">
+              <span class="step">04</span>
+              <div class="section-title"><h3>Bordes</h3></div>
+            </div>
+            <div class="segmented segmented--3 segmented--compact" id="borderTypeSeg" role="group" aria-label="Tipo de borde">
+              <button type="button" data-border-type="none">Sin borde</button>
+              <button type="button" data-border-type="simple">Simple</button>
+              <button type="button" data-border-type="custom">PNG / ZIP</button>
+            </div>
+
+            <div class="subpanel" id="simpleBorderPanel" hidden>
+              <div class="field">
+                <span class="field-label">Estilo</span>
+                <div class="segmented segmented--3 segmented--compact" id="borderStyleSeg" role="group" aria-label="Estilo de borde simple">
+                  <button type="button" data-border-style="solid">Sólido</button>
+                  <button type="button" data-border-style="double">Doble</button>
+                  <button type="button" data-border-style="neon">Neón</button>
+                </div>
+              </div>
+              <div class="slider-field">
+                <div class="slider-top"><label for="borderThickness">Grosor</label><output id="borderThicknessLabel">14 px</output></div>
+                <input type="range" id="borderThickness" min="2" max="48" step="1" value="14">
+              </div>
+              <div class="slider-field">
+                <div class="slider-top"><label for="borderRadius">Radio de esquinas</label><output id="borderRadiusLabel">18 px</output></div>
+                <input type="range" id="borderRadius" min="0" max="140" step="1" value="18">
+              </div>
+              <div class="two-col">
+                <div class="field">
+                  <label class="field-label" for="borderColor">Color</label>
+                  <div class="color-field">
+                    <input type="color" id="borderColor" value="#66c0f4">
+                    <input type="text" id="borderColorText" value="#66C0F4" maxlength="7" spellcheck="false" aria-label="Color hexadecimal">
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="slider-top"><label for="borderOpacity">Opacidad</label><output id="borderOpacityLabel">100%</output></div>
+                  <input type="range" id="borderOpacity" min="30" max="100" step="1" value="100">
+                </div>
+              </div>
+            </div>
+
+            <div class="subpanel" id="customBorderPanel" hidden>
+              <div class="dropzone dropzone--slim drop-target" id="borderDrop" data-drop="border" role="button" tabindex="0" aria-label="Subir paquete de bordes">
+                <div class="dropzone-icon"><svg class="icon"><use href="#i-frame"></use></svg></div>
+                <div class="dropzone-copy"><strong>Sube un borde PNG o ZIP</strong><span>Los PNG del ZIP se ordenan por nombre</span></div>
+              </div>
+              <div class="asset-card asset-card--compact" id="borderPackCard" hidden>
+                <div class="asset-thumb asset-thumb--icon"><svg class="icon"><use href="#i-frame"></use></svg></div>
+                <div class="asset-info"><strong id="borderPackName">—</strong><span id="borderPackMeta">—</span></div>
+                <div class="asset-actions">
+                  <button class="icon-btn" id="btnReplaceBorder" type="button" title="Cambiar paquete" aria-label="Cambiar paquete"><svg class="icon"><use href="#i-upload"></use></svg></button>
+                  <button class="icon-btn icon-btn--danger" id="btnRemoveBorder" type="button" title="Quitar paquete" aria-label="Quitar paquete"><svg class="icon"><use href="#i-trash"></use></svg></button>
+                </div>
+              </div>
+              <div id="borderPackOptions" class="border-pack-options" hidden>
+                <div class="field">
+                  <label class="field-label" for="borderPageSelect">Diseño / frame del paquete</label>
+                  <select id="borderPageSelect" class="select"></select>
+                </div>
+                <label class="check-row" id="borderSeqRow">
+                  <input type="checkbox" id="borderSequence">
+                  <span class="check-ui"></span>
+                  <span><strong>Secuencia animada</strong><small>Reparte todos los PNG del ZIP durante el loop.</small></span>
+                </label>
+                <div class="two-col">
+                  <div class="field">
+                    <label class="field-label" for="borderFit">Ajuste</label>
+                    <select id="borderFit" class="select">
+                      <option value="contain">Contener</option>
+                      <option value="cover">Cubrir</option>
+                      <option value="stretch">Estirar</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <div class="slider-top"><label for="borderCustomOpacity">Opacidad</label><output id="borderCustomOpacityLabel">100%</output></div>
+                    <input type="range" id="borderCustomOpacity" min="10" max="100" step="1" value="100">
+                  </div>
+                </div>
+                <p class="hint" id="borderPackHint"></p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 05 Próximamente -->
+          <section class="control-section control-section--soon">
+            <div class="section-head">
+              <span class="step step--soon"><svg class="icon"><use href="#i-sparkles"></use></svg></span>
+              <div class="section-title"><h3>Próximamente</h3><p>Funciones planeadas para futuras versiones.</p></div>
+            </div>
+            <div class="soon-grid">
+              <div class="soon-card" aria-disabled="true">
+                <div class="soon-icon"><svg class="icon"><use href="#i-wand"></use></svg></div>
+                <div><strong>Partículas y efectos</strong><span>Brillos, chispas y ambiente animado.</span></div>
+                <span class="soon-tag">Coming Soon</span>
+              </div>
+              <div class="soon-card" aria-disabled="true">
+                <div class="soon-icon"><svg class="icon"><use href="#i-cloud"></use></svg></div>
+                <div><strong>Subida automática a Steam</strong><span>API de Steam para publicar sin salir de la app.</span></div>
+                <span class="soon-tag">Coming Soon</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- ================================ COLUMNA CENTRAL ================================ -->
+      <section class="canvas-panel panel" aria-label="Lienzo de composición">
+        <div class="canvas-head">
+          <h2 class="panel-kicker">Editor con fondo integrado</h2>
+          <span class="chip chip--muted" id="canvasDimsChip">—</span>
+        </div>
+        <div class="canvas-toolbar">
+          <div class="toolbar-group toolbar-group--guides" role="group" aria-label="Guías y capas">
+            <button class="toggle-chip" type="button" data-guide="safe" aria-pressed="false" title="Mostrar zona segura (márgenes 8%)"><svg class="icon"><use href="#i-shield"></use></svg><span>Zona segura</span></button>
+            <button class="toggle-chip" type="button" data-guide="grid" aria-pressed="false" title="Mostrar cuadrícula de tercios"><svg class="icon"><use href="#i-grid"></use></svg><span>Cuadrícula</span></button>
+            <button class="toggle-chip" type="button" data-guide="divisions" aria-pressed="true" title="Mostrar divisiones de split / tiras"><svg class="icon"><use href="#i-columns"></use></svg><span>Divisiones</span></button>
+            <button class="toggle-chip" type="button" id="btnToggleBg" aria-pressed="true" title="Mostrar u ocultar el fondo del perfil en el editor"><svg class="icon"><use href="#i-eye"></use></svg><span>Ver Fondo (On)</span></button>
+          </div>
+          <div class="toolbar-group toolbar-group--view">
+            <button class="btn btn--ghost btn--xs" id="btnViewFit" type="button" title="Ajustar el lienzo al espacio disponible (F)"><svg class="icon"><use href="#i-fit"></use></svg><span>Ajustar</span></button>
+            <span class="toolbar-sep" aria-hidden="true"></span>
+            <button class="icon-btn icon-btn--sm" id="btnViewOut" type="button" title="Alejar vista" aria-label="Alejar vista"><svg class="icon"><use href="#i-zoom-out"></use></svg></button>
+            <span class="view-zoom-label" id="viewZoomLabel">Zoom: 100%</span>
+            <button class="icon-btn icon-btn--sm" id="btnViewIn" type="button" title="Acercar vista" aria-label="Acercar vista"><svg class="icon"><use href="#i-zoom-in"></use></svg></button>
+          </div>
+        </div>
+
+        <div class="stage" id="stage">
+          <div class="stage-context" id="stageContext" aria-hidden="true"></div>
+            <div class="stage-scroll" id="stageScroll">
+            <div class="stage-viewport art-viewport" id="stageViewport" aria-label="Lienzo de composición"></div>
+          </div>
+
+          <div class="empty-state" id="emptyState">
+            <div class="empty-visual">
+              <div class="empty-orbit empty-orbit--one"></div>
+              <div class="empty-orbit empty-orbit--two"></div>
+              <div class="empty-icon"><svg class="icon"><use href="#i-image"></use></svg></div>
+            </div>
+            <span class="eyebrow">Empieza en 10 segundos</span>
+            <h2>Sube tu render y crea arte listo para Steam</h2>
+            <p>Recorta, añade fondo y bordes, previsualiza tu perfil y exporta con los nombres y tamaños exactos. Todo en tu equipo.</p>
+            <div class="empty-actions">
+              <button class="btn btn--primary" id="btnEmptyUpload" type="button"><svg class="icon"><use href="#i-upload"></use></svg>Elegir archivo</button>
+              <button class="btn btn--soft" id="btnEmptyDemo" type="button"><svg class="icon"><use href="#i-sparkles"></use></svg>Probar con demo</button>
+            </div>
+            <div class="empty-formats">
+              <span><svg class="icon"><use href="#i-image"></use></svg>PNG</span>
+              <span><svg class="icon"><use href="#i-image"></use></svg>JPG</span>
+              <span><svg class="icon"><use href="#i-film"></use></svg>GIF</span>
+              <span><svg class="icon"><use href="#i-film"></use></svg>MP4</span>
+              <span><svg class="icon"><use href="#i-film"></use></svg>WebM</span>
+            </div>
+          </div>
+
+          <div class="stage-flag" id="stageFlag" hidden><span class="dot"></span>VISTA PREVIA · WATERMARK SOLO EN PANTALLA</div>
+        </div>
+
+        <footer class="canvas-status" title="Arrastrar para mover · Rueda para zoom · Doble clic 100/200%">
+          <div class="status-flow">
+            <span id="stageInfoLeft">Sin render</span>
+            <span class="status-dot">·</span>
+            <span id="stageSpecsLeft">—</span>
+            <span class="status-dot">·</span>
+            <span id="stageInfoMode" class="status-mode">—</span>
+            <span class="status-tip-group">
+              <span class="status-dot">·</span>
+              <span class="status-tip">Arrastrar para mover</span>
+              <span class="status-dot">·</span>
+              <span class="status-tip">Rueda zoom</span>
+            </span>
+          </div>
+        </footer>
+      </section>
+
+      <!-- ============================== COLUMNA DERECHA ============================== -->
+      <aside class="sidebar sidebar--right panel" id="sidebarRight" aria-label="Vista previa en Steam y exportación">
+        <div class="sidebar-head sidebar-head--preview">
+          <div>
+            <h2 class="panel-kicker">Vista previa de perfil &amp; exportación</h2>
+            <span class="pv-subtitle">Vista previa en Steam</span>
+          </div>
+        </div>
+        <div class="pv-tabs" role="tablist" aria-label="Tipo de vista previa">
+          <button class="pv-tab is-active" type="button" data-pv-tab="profile" role="tab" aria-selected="true">Perfil</button>
+          <button class="pv-tab" type="button" data-pv-tab="workshop" role="tab" aria-selected="false">Showcase</button>
+          <button class="pv-tab pv-tab--customize" type="button" id="btnProfileCustomize" title="Personalizar el perfil de prueba" aria-expanded="false"><span>Personalizar</span></button>
+        </div>
+        <div class="profile-customizer" id="profileCustomizer" hidden>
+          <div class="two-col">
+            <div class="field">
+              <label class="field-label" for="profileNameInput">Nombre de perfil</label>
+              <input class="text-input" id="profileNameInput" type="text" maxlength="22" value="PixelRaven" spellcheck="false" autocomplete="off">
+            </div>
+            <div class="field">
+              <label class="field-label" for="profileLevelInput">Nivel</label>
+              <input class="text-input" id="profileLevelInput" type="number" min="1" max="999" value="32" inputmode="numeric">
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">Color de avatar</span>
+            <div class="swatches" id="avatarSwatches" role="group" aria-label="Color de avatar">
+              <button type="button" class="swatch swatch--aurora is-active" data-avatar="aurora" title="Aurora" aria-label="Avatar aurora"></button>
+              <button type="button" class="swatch swatch--sunset" data-avatar="sunset" title="Atardecer" aria-label="Avatar atardecer"></button>
+              <button type="button" class="swatch swatch--mint" data-avatar="mint" title="Menta" aria-label="Avatar menta"></button>
+              <button type="button" class="swatch swatch--ember" data-avatar="ember" title="Brasa" aria-label="Avatar brasa"></button>
+            </div>
+          </div>
+          <p class="hint">Solo cambia la simulación de perfil; no afecta a los archivos exportados.</p>
+        </div>
+        <div class="preview-scroll" id="previewScroll">
+          <div class="preview-content" id="previewContent"></div>
+        </div>
+
+        <!-- Exportación -->
+        <section class="export-section" id="exportDock" aria-label="Exportación">
+          <div class="export-head">
+            <h2 class="export-kicker">Paso final: exportación</h2>
+            <span class="export-summary" id="exportSummary">Sin render</span>
+          </div>
+          <div class="export-progress" id="exportProgressWrap" hidden>
+            <div class="export-progress-top"><span id="exportProgressMessage">Preparando...</span><strong id="exportProgressPercent">0%</strong></div>
+            <div class="progress-track"><div class="progress-fill" id="exportProgressFill"></div></div>
+          </div>
+          <div class="export-cards" id="exportCards" aria-live="polite"></div>
+          <div class="export-side" id="exportSide"></div>
+          <div class="export-actions">
+            <button class="btn btn--ghost btn--sm" id="btnOpenFolder" type="button" disabled title="Abrir la carpeta local de la última exportación">
+              <svg class="icon"><use href="#i-folder"></use></svg><span>Abrir carpeta</span>
+            </button>
+            <button class="btn btn--soft btn--sm" id="btnZip" type="button" disabled title="Descargar el ZIP de la última exportación">
+              <svg class="icon"><use href="#i-archive"></use></svg><span>Descargar ZIP</span>
+            </button>
+            <button class="btn btn--primary" id="btnExport" type="button" disabled>
+              <svg class="icon"><use href="#i-download"></use></svg><span id="btnExportLabel">Exportar</span>
+            </button>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div id="toastRoot" class="toast-root" aria-live="polite" aria-atomic="false"></div>
+
+  <input type="file" id="fileMain" accept=".png,.jpg,.jpeg,.gif,.mp4,.webm,image/png,image/jpeg,image/gif,video/mp4,video/webm" hidden>
+  <input type="file" id="fileBackground" accept=".png,.gif,.jpg,.jpeg,.webp,.mp4,.webm,image/png,image/gif,image/jpeg,image/webp,video/mp4,video/webm" hidden>
+  <input type="file" id="fileBorder" accept=".png,.zip,image/png,application/zip" hidden>
+  <input type="file" id="fileAvatar" accept=".png,.jpg,.jpeg,.webp,.gif,image/png,image/jpeg,image/webp,image/gif" hidden>
+
+  <div class="busy-overlay" id="busyOverlay" hidden role="alert" aria-live="assertive">
+    <div class="busy-card">
+      <div class="spinner spinner--lg"></div>
+      <strong id="busyTitle">Procesando...</strong>
+      <span id="busyText">Esto puede tardar unos segundos.</span>
+    </div>
+  </div>
+
+  <script src="/static/js/core.js"></script>
+  <script src="/static/js/worlds.js"></script>
+  <script src="/static/js/studio.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
